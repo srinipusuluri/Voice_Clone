@@ -9,6 +9,25 @@ Everything runs **locally on your computer** using [Chatterbox](https://github.c
 
 ![Voice Studio UI](docs/ui.png)
 
+## Flow diagram
+
+```mermaid
+flowchart TD
+A["🎙️ 1. Select a voice<br/>record or upload a 10–30 s sample"] --> C
+B["🖼️ 2. Select an image<br/>slide, infographic or photo"] --> C
+C["🧬 3. Clone the voice<br/>Chatterbox learns your tone, pace and energy"] --> D
+D["📝 4. Paste your script<br/>about 150 words = 1 minute"] --> E
+E["▶️ 5. Run: Generate 1-minute MP4"] --> F
+subgraph P["Under the hood - all local, nothing uploaded"]
+direction TB
+F["Script split into sentences"] --> G["Each sentence spoken in YOUR cloned voice"]
+G --> H["Image + slow zoom + burned-in captions"]
+H --> I["ffmpeg joins video + audio"]
+end
+I --> J(["🎬 1-minute MP4 narrated in your own voice<br/>saved to outputs/"])
+J --> K["📤 Share it: explain simple ideas, teach, post anywhere"]
+```
+
 ## Requirements
 - macOS on Apple Silicon (uses the GPU via MPS; it also falls back to CPU, just slower)
 - [Homebrew](https://brew.sh), then: `brew install ffmpeg python@3.11`
