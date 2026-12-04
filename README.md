@@ -107,3 +107,9 @@ impersonate or mislead people. Chatterbox adds an inaudible watermark to generat
 
 ## Licence
 Code in this repo: MIT. Chatterbox (MIT) and the other dependencies keep their own licences.
+
+---
+
+## 📬 Connect with me
+
+Suggestions, questions or job opportunities? Reach me on LinkedIn: **[Srinivasa Pusuluri](https://www.linkedin.com/in/pusulurisrinivasa/)**
