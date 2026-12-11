@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voice Clone — your voice + an image + a script → a narrated MP4</title>
+<meta name="description" content="Record about 30 seconds of your voice once. Then give the app an image and a script, and it produces a ~1-minute MP4: your image with a slow zoom, burned-in captions, and narration in your own voice.">
+<meta property="og:title" content="Voice Clone — your voice + an image + a script → a narrated MP4">
+<meta property="og:description" content="Record about 30 seconds of your voice once. Then give the app an image and a script, and it produces a ~1-minute MP4: your image with a slow zoom, burned-in captions, and narration in your own voice.">
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--ink:#14172b;--mut:#5b6178;--line:#e3e6f0;--acc:#4f46e5;--acc2:#06b6d4;--code:#f0f2fa}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1020;--card:#161a30;--ink:#eef0ff;--mut:#9aa1c4;--line:#262c4d;--acc:#818cf8;--acc2:#22d3ee;--code:#1e2442}}
+*{box-sizing:border-box}body{margin:0;font:16px/1.65 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+.top{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;padding:18px 20px}
+.top .in{max-width:980px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.top a{color:#fff;text-decoration:none;font-weight:600}
+.btn{background:rgba(255,255,255,.2);padding:8px 14px;border-radius:10px}
+main{max-width:980px;margin:24px auto 60px;padding:0 16px}
+article{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px clamp(18px,4vw,44px);overflow-wrap:anywhere}
+.note{font-size:14px;color:var(--mut);margin:0 0 18px;padding:10px 14px;border:1px dashed var(--line);border-radius:10px}
+h1,h2,h3{line-height:1.25}h1{font-size:clamp(26px,4vw,38px);margin-top:0}h2{margin-top:2em;padding-bottom:.3em;border-bottom:1px solid var(--line)}
+a{color:var(--acc)}img{max-width:100%;height:auto;border-radius:8px}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%}th,td{border:1px solid var(--line);padding:7px 12px;text-align:left;vertical-align:top}th{background:var(--code)}
+code{background:var(--code);padding:.12em .4em;border-radius:6px;font-size:.92em}
+pre{background:var(--code);padding:14px 16px;border-radius:12px;overflow-x:auto;line-height:1.45}pre code{background:none;padding:0}
+blockquote{margin:1em 0;padding:.2em 1em;border-left:4px solid var(--acc);color:var(--mut)}
+footer{text-align:center;color:var(--mut);font-size:14px;padding:0 20px 40px}footer a{color:var(--acc)}
+</style>
+</head>
+<body>
+<div class="top"><div class="in"><a href="https://srinipusuluri.github.io/srini-ai-repo/">← All Srini's AI repositories</a><a class="btn" href="https://github.com/srinipusuluri/Voice_Clone" target="_blank" rel="noopener">View on GitHub ↗</a></div></div>
+<main>
+<article>
+<p class="note">This page is the project overview, generated from the repository README. Source code and full details are in the <a href="https://github.com/srinipusuluri/Voice_Clone" target="_blank" rel="noopener">GitHub repo</a>.</p>
+<h1 id="voice-clone-your-voice-an-image-a-script-a-narrated-mp4">Voice Clone — your voice + an image + a script → a narrated MP4</h1>
+<p>Record about 30 seconds of your voice once. Then give the app an image and a script, and it produces
+a ~1-minute MP4: your image with a slow zoom, burned-in captions, and <strong>narration in your own voice</strong>.</p>
+<p>Everything runs <strong>locally on your computer</strong> using <a href="https://github.com/resemble-ai/chatterbox">Chatterbox</a>
+(MIT licence). Your voice and images are never uploaded, there is no API key, and it costs nothing to run.
+(The model files, about 2 GB, are downloaded from Hugging Face the first time you use it.)</p>
+<p><img alt="Voice Studio UI" src="docs/ui.png" /></p>
+<h2 id="flow-diagram">Flow diagram</h2>
+<pre><code class="language-mermaid">flowchart TD
+A[&quot;🎙️ 1. Select a voice&lt;br/&gt;record or upload a 10–30 s sample&quot;] --&gt; C
+B[&quot;🖼️ 2. Select an image&lt;br/&gt;slide, infographic or photo&quot;] --&gt; C
+C[&quot;🧬 3. Clone the voice&lt;br/&gt;Chatterbox learns your tone, pace and energy&quot;] --&gt; D
+D[&quot;📝 4. Paste your script&lt;br/&gt;about 150 words = 1 minute&quot;] --&gt; E
+E[&quot;▶️ 5. Run: Generate 1-minute MP4&quot;] --&gt; F
+subgraph P[&quot;Under the hood - all local, nothing uploaded&quot;]
+direction TB
+F[&quot;Script split into sentences&quot;] --&gt; G[&quot;Each sentence spoken in YOUR cloned voice&quot;]
+G --&gt; H[&quot;Image + slow zoom + burned-in captions&quot;]
+H --&gt; I[&quot;ffmpeg joins video + audio&quot;]
+end
+I --&gt; J([&quot;🎬 1-minute MP4 narrated in your own voice&lt;br/&gt;saved to outputs/&quot;])
+J --&gt; K[&quot;📤 Share it: explain simple ideas, teach, post anywhere&quot;]
+</code></pre>
+<h2 id="requirements">Requirements</h2>
+<ul>
+<li>macOS on Apple Silicon (uses the GPU via MPS; it also falls back to CPU, just slower)</li>
+<li><a href="https://brew.sh">Homebrew</a>, then: <code>brew install ffmpeg python@3.11</code></li>
+<li>About 5 GB of free disk space (PyTorch + model)</li>
+</ul>
+<blockquote>
+<p>Python <strong>3.11</strong> is needed because Chatterbox does not support newer Python versions yet.</p>
+</blockquote>
+<h2 id="install">Install</h2>
+<pre><code class="language-bash">git clone https://github.com/srinipusuluri/Voice_Clone.git
+cd Voice_Clone
+./setup.sh
+</code></pre>
+<h2 id="use-it-the-web-ui">Use it — the web UI</h2>
+<pre><code class="language-bash">./run.sh
+</code></pre>
+<p>Open <a href="http://127.0.0.1:7860">http://127.0.0.1:7860</a> (it opens automatically), then:</p>
+<ol>
+<li><strong>Your voice sample</strong> — record with the microphone, or upload a 10–30 second clip. Use a quiet room
+   and speak naturally in the tone you want your narration to have.</li>
+<li><strong>Image</strong> — drop in any picture (a slide, infographic, photo…).</li>
+<li><strong>Script</strong> — paste your narration. About <strong>150 words ≈ 1 minute</strong>; the page shows a live estimate.</li>
+<li><em>(optional)</em> <strong>Preview my voice</strong> to hear the first sentence before the full render.</li>
+<li><strong>Generate 1-minute MP4</strong> — the finished video appears on the page and is saved in <code>outputs/</code>.</li>
+</ol>
+<p>Voice settings (open the accordion):
+| Setting | Effect |
+|---|---|
+| Expressiveness | Higher = more emotion / drama. Raise it if the clone sounds flat. |
+| Pace / guidance | Lower = slower, more deliberate delivery. |
+| Burn captions | Shows the spoken sentence at the bottom of the video. |</p>
+<h2 id="use-it-the-console-no-ui">Use it — the console (no UI)</h2>
+<p>Save your voice once as <code>my_voice.mp3</code> (or <code>.wav</code>) in this folder — the UI's recording can be downloaded with
+the download icon on the audio player. Then:</p>
+<pre><code class="language-bash">./make_video.sh                         # asks for the image path, then lets you paste the script
+./make_video.sh image.png script.txt    # script from a file (or pass the text itself in quotes)
+</code></pre>
+<p>Options: <code>-o out.mp4</code>, <code>--no-captions</code>, <code>--voice other.wav</code>, <code>--expr 0.6</code>, <code>--cfg 0.4</code>.</p>
+<h2 id="try-the-included-example">Try the included example</h2>
+<pre><code class="language-bash">./make_video.sh examples/images/entanglement.png examples/script_entanglement.txt
+</code></pre>
+<p><code>examples/images/</code> has three sample images; <code>examples/script_entanglement.txt</code> is a ~135-word script for the
+entanglement image (about 54 s of speech).</p>
+<h2 id="tips-for-a-good-clone">Tips for a good clone</h2>
+<ul>
+<li>Record in a quiet room, a hand's width from the mic, no background music.</li>
+<li>Speak the way you want the video to sound — the model copies your tone, pace and energy.</li>
+<li>Clean 20–30 s works better than a long noisy clip. Only the first 30 s are used.</li>
+<li>Write scripts the way you speak: short sentences, spell out numbers and acronyms ("A I" if "AI" sounds odd).</li>
+<li>A 1-minute video takes a few minutes to generate on an M-series Mac (longer the first time, while the model downloads).</li>
+</ul>
+<h2 id="how-it-works">How it works</h2>
+<ol>
+<li>Your sample is converted to mono 24 kHz and loudness-normalised.</li>
+<li>The script is split into sentences and spoken one by one by Chatterbox, conditioned on your voice.</li>
+<li>The image is placed over a blurred copy of itself with a slow zoom, captions are timed to each sentence,
+   and ffmpeg muxes video + audio into an H.264/AAC MP4.</li>
+</ol>
+<h2 id="files">Files</h2>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>app.py</code></td>
+<td>Gradio web UI and the voice/video pipeline</td>
+</tr>
+<tr>
+<td><code>make_video.py</code>, <code>make_video.sh</code></td>
+<td>Console version of the same pipeline</td>
+</tr>
+<tr>
+<td><code>run.sh</code>, <code>setup.sh</code></td>
+<td>Start the UI / one-time install</td>
+</tr>
+<tr>
+<td><code>requirements.txt</code></td>
+<td>Pinned Python dependencies</td>
+</tr>
+<tr>
+<td><code>examples/</code></td>
+<td>Sample images and a sample script</td>
+</tr>
+</tbody>
+</table>
+<h2 id="responsible-use">Responsible use</h2>
+<p>Only clone <strong>your own voice</strong>, or a voice you have explicit permission to use. Don't use cloned voices to
+impersonate or mislead people. Chatterbox adds an inaudible watermark to generated audio.</p>
+<h2 id="licence">Licence</h2>
+<p>Code in this repo: MIT. Chatterbox (MIT) and the other dependencies keep their own licences.</p>
+<hr />
+<h2 id="connect-with-me">📬 Connect with me</h2>
+<p>Suggestions, questions or job opportunities? Reach me on LinkedIn: <strong><a href="https://www.linkedin.com/in/pusulurisrinivasa/">Srinivasa Pusuluri</a></strong></p>
+</article>
+</main>
+<footer>By <a href="https://github.com/srinipusuluri">Srini Pusuluri</a> · <a href="https://www.linkedin.com/in/pusulurisrinivasa">LinkedIn</a></footer>
+</body>
+</html>
